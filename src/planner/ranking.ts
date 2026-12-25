@@ -11,6 +11,7 @@ import {
   orderOverrides,
   orderWording,
   rankVerbs,
+  strengtheners,
   type UnsupportedReason,
 } from "./wording.ts";
 
@@ -68,7 +69,7 @@ function wordBefore(
   return back;
 }
 
-function readOrder(tokens: Token[]) {
+function readOrder(tokens: Token[], demand: Order | undefined) {
   const found = orders
     .flatMap((order) =>
       findPhrases(tokens, orderWording[order]).map((span) => ({
@@ -79,7 +80,15 @@ function readOrder(tokens: Token[]) {
     // "at least 5" and similar were already read as something else.
     .filter(({ start }) => tokens[start]!.claim !== "unsupported")
     .sort((a, b) => a.start - b.start);
-  const isUsed = found.length > 0;
+  const isUsed = found.length > 0 || demand !== undefined;
+  if (demand === "lowest")
+    return {
+      order: demand,
+      isUsed,
+      isMixed: found.some(
+        ({ start }) => !strengtheners.includes(tokens[start]!.text),
+      ),
+    };
   const settled = orders.find(
     (order) => findPhrases(tokens, orderOverrides[order]).length > 0,
   );
@@ -209,12 +218,32 @@ function wantsOne(tokens: Token[], noun: GroupNoun | undefined) {
     );
   return (
     has([...askLeads, ...openRankSignals], tokens[0]?.text) &&
-    !tokens.some(({ text }) => text.endsWith("sellers"))
+    !tokens.some(({ text }) => /(?:seller|maker)s$/.test(text))
   );
 }
 
-export function readRanking(tokens: Token[]): RankingFinding {
-  const { order, isUsed, isMixed } = readOrder(tokens);
+/** "Top sellers" and "what sold best" are about products, unless they say. */
+function impliesProducts(tokens: Token[], demand: Order | undefined) {
+  if (tokens.some(({ text }) => text === "where" || text === "when"))
+    return false;
+  const words = tokens.map(({ text }) => text).join(" ");
+  return (
+    demand !== undefined ||
+    tokens.some(({ text }) => /^(?:sellers?|(?:money)?makers?)$/.test(text)) ||
+    /^what (?:did|do|have) (?:we|you) (?:sell|sold) /.test(words) ||
+    /^(?:what|which) (?:(?:is|are|was|were|has|have) )?(?:sold|sells?|selling|moved|made|makes?|making|earned|earns?|brought|brings?|bringing|generated|generates?) /.test(
+      words,
+    )
+  );
+}
+
+/** `demand` is the order that a casual word such as "hot" asks for. */
+export function readRanking(
+  tokens: Token[],
+  demand: Order | undefined,
+  namesProduct: boolean,
+): RankingFinding {
+  const { order, isUsed, isMixed } = readOrder(tokens, demand);
   const hasVerb = findPhrases(tokens, rankVerbs).length > 0;
   const all = findGroupNouns(tokens);
   const nouns = all.filter(
@@ -238,8 +267,20 @@ export function readRanking(tokens: Token[]): RankingFinding {
   if (!isRanking) return finding;
 
   finding.groupings = [...new Set(nouns.map(({ field }) => field))];
+  if (
+    finding.groupings.length === 0 &&
+    !namesProduct &&
+    impliesProducts(tokens, demand)
+  )
+    finding.groupings = ["product"];
   const limit = readLimit(tokens, nouns);
   if (limit !== undefined) finding.limit = limit;
-  else if (!hasVerb && wantsOne(tokens, nouns[0])) finding.limit = 1;
+  // "What's hot?" wants a list. "What's the most popular?" wants one name.
+  else if (
+    !hasVerb &&
+    (nouns[0] || !demand || tokens.some(({ text }) => text === "most")) &&
+    wantsOne(tokens, nouns[0])
+  )
+    finding.limit = 1;
   return finding;
 }

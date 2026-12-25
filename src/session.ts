@@ -169,6 +169,7 @@ export async function createSession() {
     if (!receipt) throw new Error("The sales query could not be completed.");
     return {
       ...answerFrom(receipt, plan.arguments),
+      ...(plan.assumedMetric ? { assumedMetric: true } : {}),
       mode: "local",
       trace: plan.trace,
     };

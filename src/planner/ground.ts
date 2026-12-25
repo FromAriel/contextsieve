@@ -1,8 +1,9 @@
 import type { ActionName, Metric, QueryArguments } from "../contract.ts";
 import { filterFields, type Catalog, type FilterField } from "./catalog.ts";
 import { nameWords, readFilters, type FilterValue } from "./filters.ts";
-import { readPeriod } from "./period.ts";
-import { readRanking } from "./ranking.ts";
+import { readHelp, saysNothing, type HelpTopic } from "./help.ts";
+import { readPeriod, type PeriodChoice } from "./period.ts";
+import { readRanking, type Order } from "./ranking.ts";
 import {
   claim,
   claimPhrases,
@@ -18,6 +19,7 @@ export type MissingFact = "metric" | "grouping" | "period";
 
 /** What plain code can say about a question without reading any data. */
 export type Grounding =
+  | { state: "help"; topic: HelpTopic }
   | { state: "refused"; reason: "protected_field" }
   | { state: "refused"; reason: "unsupported"; detail: UnsupportedReason }
   | {
@@ -27,10 +29,17 @@ export type Grounding =
       missing: MissingFact[];
       /** A period was given, but it can be read in more than one way. */
       unclearPeriod: boolean;
+      /** What that period could mean, when there are only a few readings. */
+      periodChoices: PeriodChoice[];
       /** Names a partly named or misspelled filter could mean. */
       unclearName: FilterValue[];
     }
-  | { state: "complete"; action: ActionName; facts: QueryArguments };
+  | {
+      state: "complete";
+      action: ActionName;
+      facts: QueryArguments;
+      assumedMetric?: true;
+    };
 
 /** Every single word that appears in the wording lists. */
 const ordinaryWords: ReadonlySet<string> = new Set(
@@ -42,6 +51,8 @@ const ordinaryWords: ReadonlySet<string> = new Set(
       one,
       many,
     ]),
+    ...Object.values(wording.demandWording),
+    Object.keys(wording.seasonMonths),
     ...Object.values(wording.orderWording),
     ...Object.values(wording.orderOverrides),
     wording.rankVerbs,
@@ -86,6 +97,34 @@ function asksForProtected(tokens: Token[]) {
   return tokens.some(
     ({ text }, at) =>
       text === "order" && /^\d+$/.test(tokens[at + 1]?.text ?? ""),
+  );
+}
+
+/** Reads casual words such as "hot" and "not selling". */
+function readDemand(tokens: Token[]): Order | undefined {
+  const orders = ["lowest", "highest"] as const;
+  return orders.find((order) => {
+    const spans = findPhrases(tokens, wording.demandWording[order]).filter(
+      ({ start, end }) =>
+        !tokens.slice(start, end).some(({ claim }) => claim === "filter") &&
+        // "How popular is the Wool Throw?" asks for a figure.
+        tokens[start - 1]?.text !== "how",
+    );
+    for (const span of spans) claim(tokens, span, "metric");
+    return spans.length > 0;
+  });
+}
+
+/** True for "how did we do last month?" and "how's the West doing?". */
+function asksHowItWent(tokens: Token[]) {
+  return (
+    tokens[0]?.text === "how" &&
+    tokens.every(
+      ({ claim, text }) => claim || wording.howItWentWords.includes(text),
+    ) &&
+    tokens.some(
+      ({ claim, text }) => claim || wording.businessNouns.includes(text),
+    )
   );
 }
 
@@ -151,12 +190,15 @@ function settleFilters(named: FilterValue[], unclear: FilterValue[][]) {
 
 export function ground(question: string, catalog: Catalog): Grounding {
   const tokens = tokenize(question);
+  const topic = readHelp(tokens);
+  if (topic) return { state: "help", topic };
   correctTypos(tokens, new Set([...ordinaryWords, ...nameWords(catalog)]));
 
   // Names come first, because a product may contain a word used elsewhere.
   const names = readFilters(tokens, catalog, ordinaryWords);
   if (asksForProtected(tokens))
     return { state: "refused", reason: "protected_field" };
+  const demand = readDemand(tokens);
   const period = readPeriod(tokens, catalog.months);
   const wordingProblem = findUnsupported(tokens);
   if (wordingProblem) return refuse(wordingProblem);
@@ -166,7 +208,10 @@ export function ground(question: string, catalog: Catalog): Grounding {
   if (!filters) return refuse("two_values");
   const metrics = readMetrics(tokens);
   if (metrics.length > 1) return refuse("two_metrics");
-  const ranking = readRanking(tokens);
+  const namesProduct = [...names.named, ...names.unclear.flat()].some(
+    ({ field }) => field === "product",
+  );
+  const ranking = readRanking(tokens, demand, namesProduct);
   if (ranking.problem) return refuse(ranking.problem);
   if (ranking.groupings.length > 1) return refuse("two_groupings");
   if (
@@ -201,8 +246,19 @@ export function ground(question: string, catalog: Catalog): Grounding {
   if (!grouping && tokens.some(({ text }) => text === "compare"))
     return refuse("comparison");
 
+  const assumed =
+    metrics.length > 0
+      ? undefined
+      : tokens.some(({ text }) => wording.paceWords.includes(text))
+        ? "units"
+        : !ranking.isRanking && !namesProduct && asksHowItWent(tokens)
+          ? "revenue"
+          : undefined;
+  if (!assumed && !ranking.isRanking && saysNothing(tokens))
+    return { state: "help", topic: "general" };
+  const metric = metrics[0] ?? (demand ? "units" : assumed);
   const facts: Partial<QueryArguments> = {};
-  if (metrics[0]) facts.metric = metrics[0];
+  if (metric) facts.metric = metric;
   if (period.state === "found") Object.assign(facts, period.choice);
   for (const field of filterFields)
     if (filters.chosen[field] !== undefined)
@@ -218,13 +274,19 @@ export function ground(question: string, catalog: Catalog): Grounding {
   if (ranking.isRanking && !grouping) missing.push("grouping");
   if (!facts.period) missing.push("period");
   if (missing.length === 0 && filters.unclearName.length === 0)
-    return { state: "complete", action, facts: facts as QueryArguments };
+    return {
+      state: "complete",
+      action,
+      facts: facts as QueryArguments,
+      ...(assumed && !demand ? { assumedMetric: true } : {}),
+    };
   return {
     state: "incomplete",
     action,
     facts,
     missing,
     unclearPeriod: period.state === "unclear",
+    periodChoices: (period.state === "unclear" && period.choices) || [],
     unclearName: filters.unclearName,
   };
 }

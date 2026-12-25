@@ -57,6 +57,17 @@ test("an unclear question gets a question and complete suggestions", () => {
     assert.equal(ask(suggestion).status, "answered", suggestion);
 });
 
+test("a call for help gets examples, and an assumed measure is stated", () => {
+  const help = ask("What can you do?");
+  assert.equal(help.status, "help");
+  assert.equal(help.result, undefined);
+  for (const suggestion of help.suggestions)
+    assert.equal(ask(suggestion).status, "answered", suggestion);
+  const loose = ask("How did we do last month?");
+  assert.equal(loose.query.metric, "revenue");
+  assert.match(loose.message, /didn't name a measure, so this is revenue/);
+});
+
 test("customers are declined, and strange wording is told apart", () => {
   const customers = ask("Which customers bought the Wool Throw?");
   assert.equal(customers.status, "declined");

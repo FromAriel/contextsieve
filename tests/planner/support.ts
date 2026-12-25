@@ -55,5 +55,6 @@ export function reading(
 
 export function outcomeOf(decision: PlanDecision): QueryArguments | string {
   if (decision.kind === "call") return decision.arguments;
+  if (decision.kind === "help") return "help";
   return decision.kind === "refusal" ? decision.reason : decision.missing;
 }

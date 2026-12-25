@@ -26,6 +26,7 @@ A supported question passes only if both the arguments and the result are right.
 
 `node eval/run.mjs <label>` runs every question through the real planner and Needle, and scores it with and without Needle.
 
-| Run              | Date              | With Needle | Plain code alone | Wrong answers |
-| ---------------- | ----------------- | ----------- | ---------------- | ------------- |
-| first (held-out) | December 24, 2026 | 27 of 30    | 28 of 30         | 0             |
+| Run                   | Date              | With Needle | Plain code alone | Wrong answers |
+| --------------------- | ----------------- | ----------- | ---------------- | ------------- |
+| first (held-out)      | December 24, 2026 | 27 of 30    | 28 of 30         | 0             |
+| after wording changes | December 25, 2026 | 27 of 30    | 28 of 30         | 0             |

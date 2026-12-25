@@ -6,8 +6,14 @@ import type {
 } from "../contract.ts";
 import { readCatalog, type Catalog } from "./catalog.ts";
 import { findConflicts, readModel } from "./check.ts";
-import { clarificationFor, mismatchFor, refusalFor } from "./decide.ts";
+import {
+  clarificationFor,
+  exampleQuestions,
+  mismatchFor,
+  refusalFor,
+} from "./decide.ts";
 import { ground, type Grounding } from "./ground.ts";
+import { helpFor } from "./help.ts";
 import { narrowTools } from "./narrow.ts";
 
 export type TimedDecision = PlanDecision & {
@@ -16,6 +22,7 @@ export type TimedDecision = PlanDecision & {
 
 /** Trace entries hold only schema values and reason codes, never the question. */
 function foundIn(grounding: Grounding): PlannerTrace["found"] {
+  if (grounding.state === "help") return { help: grounding.topic };
   if (grounding.state === "refused")
     return {
       refused:
@@ -37,6 +44,11 @@ function foundIn(grounding: Grounding): PlannerTrace["found"] {
 function decide(grounding: Grounding, catalog: Catalog): PlanDecision {
   const trace = { found: foundIn(grounding) };
   switch (grounding.state) {
+    case "help":
+      return {
+        ...helpFor(grounding.topic, catalog, exampleQuestions(catalog)),
+        trace,
+      };
     case "refused":
       return { ...refusalFor(grounding, catalog), trace };
     case "incomplete":
@@ -46,6 +58,7 @@ function decide(grounding: Grounding, catalog: Catalog): PlanDecision {
         kind: "call",
         action: grounding.action,
         arguments: grounding.facts,
+        ...(grounding.assumedMetric ? { assumedMetric: true } : {}),
         trace,
       };
   }
@@ -118,7 +131,7 @@ export function createPlanner({
         trace,
         timings,
       };
-    return { kind: "call", action, arguments: facts, trace, timings };
+    return { ...decide(grounding, catalog), trace, timings };
   }
   return { plan };
 }

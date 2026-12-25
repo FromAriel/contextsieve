@@ -4,6 +4,8 @@ import {
   monthNames,
   monthShortNames,
   periodWording,
+  seasonMonths,
+  numberWords,
   type UnsupportedReason,
 } from "./wording.ts";
 
@@ -17,7 +19,7 @@ export type PeriodFinding =
   | { state: "found"; choice: PeriodChoice }
   | { state: "missing" }
   /** A period was mentioned, but it can be read in more than one way. */
-  | { state: "unclear" }
+  | { state: "unclear"; choices?: PeriodChoice[] }
   | { state: "unsupported"; reason: UnsupportedReason };
 
 /** One mention of a time: a relative period, or a span of whole months. */
@@ -90,6 +92,9 @@ function namedSpan(tokens: Token[], at: number) {
   const month = monthAt(tokens, at);
   if (month) return { first: month, last: month, end: at + 1 };
   const word = tokens[at]?.text ?? "";
+  const season = tokens[at]?.claim ? undefined : seasonMonths[word];
+  if (season)
+    return { first: season[0], last: season[1], end: at + 1, isSeason: true };
   const compact = /^([qh])([1-4])$/.exec(word);
   const ordinal = periodWording.ordinals[word];
   const unit = compact
@@ -112,12 +117,19 @@ function namedSpan(tokens: Token[], at: number) {
   };
 }
 
+interface Found {
+  mentions: Mention[];
+  rolling: boolean;
+  /** The 3 in "the last 3 months". */
+  recentMonths?: number;
+}
+
 /** Collects every mention of a time, claiming its words. */
 function findMentions(
   tokens: Token[],
   thisYear: number,
   thisMonth: number,
-): { mentions: Mention[]; rolling: boolean } | PeriodFinding {
+): Found | PeriodFinding {
   const mentions: Mention[] = [];
   const add = (mention: Mention) => {
     claim(tokens, mention, kind);
@@ -132,6 +144,7 @@ function findMentions(
     addRelative(span, "this_month");
 
   let rolling = false;
+  let recentMonths: number | undefined;
   for (let at = 0; at < tokens.length; at += 1) {
     if (tokens[at]!.claim) continue;
 
@@ -144,7 +157,10 @@ function findMentions(
       const end = spanYear?.end ?? span.end;
       let year = spanYear?.year;
       let start = at;
-      if (span.first === span.last && !year) {
+      // "Last summer" may be this year's or the one before.
+      if (span.isSeason && includes(periodWording.previous, before))
+        return unsupported("season");
+      if ((span.isSeason || span.first === span.last) && !year) {
         // "last October" while October is running means the one before.
         if (includes(periodWording.previous, before) || before === "past") {
           year = span.first < thisMonth ? thisYear : thisYear - 1;
@@ -183,8 +199,18 @@ function findMentions(
     if (
       (isPrevious || isRolling) &&
       includes(["months", "quarters", "years"], tokens[at + 2]?.text)
-    )
-      return unsupported("rolling_period");
+    ) {
+      const count = /^\d+$/.test(unit!) ? Number(unit) : numberWords[unit!];
+      const isVague = includes(periodWording.vague, unit);
+      // "Each of the last 3 months" wants several figures, not one.
+      const isEach = tokens.slice(0, at).some(({ text }) => text === "each");
+      if (tokens[at + 2]!.text !== "months" || isEach || !(count || isVague))
+        return unsupported("rolling_period");
+      claim(tokens, { start: at, end: at + 3 }, kind);
+      if (count && !recentMonths) recentMonths = count;
+      else rolling = true;
+      continue;
+    }
 
     const year = readYear(tokens[at]);
     if (year === undefined) continue;
@@ -195,7 +221,7 @@ function findMentions(
     else add({ ...yearSpan, first: 1, last: 12, year });
   }
   mentions.sort((a, b) => a.start - b.start);
-  return { mentions, rolling };
+  return { mentions, rolling, recentMonths };
 }
 
 /** True for "March 5", "5 March" and "5th of March", but not "top 5 March". */
@@ -236,6 +262,17 @@ export function readPeriod(tokens: Token[], months: string[]): PeriodFinding {
       ? { state: "found", choice: { period: "custom_months", ...range } }
       : unsupported("outside_data");
   };
+  if (found.recentMonths) {
+    if (mentions.length) return unsupported("rolling_period");
+    // Whole months only, or counting the month that is still running.
+    const choices = [latest - 1, latest].flatMap((end) => {
+      const finding = custom(end - found.recentMonths! + 1, end);
+      return finding.state === "found" ? [finding.choice] : [];
+    });
+    return choices.length
+      ? { state: "unclear", choices }
+      : unsupported("outside_data");
+  }
   /** The latest year in which this span had fully begun. */
   const latestYear = ({ last }: Mention) =>
     indexOf(thisYear, last) <= latest ? thisYear : thisYear - 1;

@@ -9,8 +9,10 @@ import type {
 import { filterFields, type Catalog } from "./catalog.ts";
 import type { FilterValue } from "./filters.ts";
 import { ground, type Grounding, type MissingFact } from "./ground.ts";
+import { exampleQueries } from "./help.ts";
 import { sameQuery } from "./query.ts";
 import { describePeriod, restatements } from "./restate.ts";
+import type { PeriodChoice } from "./period.ts";
 import type { UnsupportedReason } from "./wording.ts";
 
 type Incomplete = Extract<Grounding, { state: "incomplete" }>;
@@ -120,16 +122,26 @@ function groupingChoices(catalog: Catalog, facts: Facts): Choice[] {
     .map((group_by) => ({ label: labels[group_by], facts: { group_by } }));
 }
 
-function periodChoices(catalog: Catalog, facts: Facts): Choice[] {
+const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Offers the readings of a period that was given, or else common periods. */
+function periodChoices(
+  catalog: Catalog,
+  facts: Facts,
+  given: PeriodChoice[],
+): Choice[] {
+  if (given.length > 0)
+    return given.map((choice) => ({
+      label: capitalize(describePeriod(choice)),
+      facts: choice,
+    }));
   return (facts.group_by === "month" ? offeredMonthPeriods : offeredPeriods)
     .filter((period) => catalog.periods.includes(period))
-    .map((period) => {
-      const label = describePeriod({ period });
-      return {
-        label: label.charAt(0).toUpperCase() + label.slice(1),
-        facts: { period },
-      };
-    });
+    .map((period) => ({
+      label: capitalize(describePeriod({ period })),
+      facts: { period },
+    }));
 }
 
 /** A name shared by two fields is labelled with its field. */
@@ -150,6 +162,7 @@ function complete(
   missing: MissingFact[],
   known: Facts,
   catalog: Catalog,
+  given: PeriodChoice[],
 ): Choice[] {
   const all = choices.map((choice) => ({
     label: choice.label,
@@ -162,7 +175,7 @@ function complete(
           ? metricChoices()
           : fact === "grouping"
             ? groupingChoices(catalog, choice.facts).slice(0, 1)
-            : periodChoices(catalog, choice.facts).slice(0, 1);
+            : periodChoices(catalog, choice.facts, given).slice(0, 1);
       return fills.map((fill) => ({
         label: `${choice.label}, ${fill.label.toLowerCase()}`,
         facts: { ...choice.facts, ...fill.facts },
@@ -176,6 +189,7 @@ export function clarificationFor(
   catalog: Catalog,
 ): Clarification {
   const { action, facts, missing, unclearName, unclearPeriod } = grounding;
+  const given = grounding.periodChoices;
   // Several possible names come first, because no option may guess one.
   const first = unclearName.length > 1 ? undefined : missing[0];
   const later = missing.filter((fact) => fact !== first);
@@ -188,10 +202,12 @@ export function clarificationFor(
     choices = groupingChoices(catalog, facts);
     message = "What should I rank?";
   } else if (first === "period") {
-    choices = periodChoices(catalog, facts);
-    message = unclearPeriod
-      ? "Which dates do you mean? I need a period with a clear start and end."
-      : "Which period do you mean?";
+    choices = periodChoices(catalog, facts, given);
+    message = given.length
+      ? "Which months do you mean? This month is still running."
+      : unclearPeriod
+        ? "Which dates do you mean? I need a period with a clear start and end."
+        : "Which period do you mean?";
   } else {
     choices = nameChoices(unclearName);
     message =
@@ -210,10 +226,12 @@ export function clarificationFor(
       ...choice,
       label: `${choice.label}, ${names[0]!.label}`,
     }));
-  const options = complete(choices, later, known, catalog).flatMap((choice) => {
-    const question = askable(action, choice.facts as QueryArguments, catalog);
-    return question ? [{ label: choice.label, question }] : [];
-  });
+  const options = complete(choices, later, known, catalog, given).flatMap(
+    (choice) => {
+      const question = askable(action, choice.facts as QueryArguments, catalog);
+      return question ? [{ label: choice.label, question }] : [];
+    },
+  );
   return {
     kind: "clarification",
     missing: first ?? "mismatch",
@@ -221,6 +239,13 @@ export function clarificationFor(
     options,
   };
 }
+
+/** Examples that this shop's order book can answer. */
+export const exampleQuestions = (catalog: Catalog) =>
+  exampleQueries(catalog).flatMap((facts) => {
+    const action = facts.group_by ? "rank_sales" : "total_sales";
+    return askable(action, facts, catalog) ?? [];
+  });
 
 /** Offers the question as plain code understood it, without answering it. */
 export function mismatchFor(

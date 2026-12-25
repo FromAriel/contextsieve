@@ -89,6 +89,25 @@ function outcomeBody(outcome: TurnOutcome, turn: Turn, actions: SlipActions) {
         ),
         nothingReleased(turn.mode, turn.data),
       ];
+    case "help":
+      return [
+        el(
+          "div",
+          { class: "cs-reply" },
+          el("p", { class: "cs-prose" }, outcome.message),
+          el(
+            "ul",
+            { class: "cs-options", role: "list" },
+            ...outcome.questions.map((question) =>
+              el(
+                "li",
+                {},
+                button(question, () => actions.ask(question), "cs-option"),
+              ),
+            ),
+          ),
+        ),
+      ];
     case "refusal":
       return [
         el(

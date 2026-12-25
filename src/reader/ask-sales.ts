@@ -11,7 +11,7 @@ import { groundOnly } from "../planner/index.ts";
 import { describeAnswer } from "./describe.ts";
 
 export interface AskReply {
-  status: "answered" | "needs_detail" | "declined";
+  status: "answered" | "needs_detail" | "declined" | "help";
   /** Not_understood questions may be retried as a typed query. */
   reason?: "protected_field" | "unsupported" | "not_understood";
   message: string;
@@ -27,6 +27,12 @@ export type RunQuery = (
   query: QueryArguments,
 ) => QueryResult;
 
+/** Tells the caller about a choice the question did not make. */
+const assumption = ({ metric }: QueryArguments) =>
+  metric === "units"
+    ? " The question didn't name a measure, so this is units sold."
+    : " The question didn't name a measure, so this is revenue.";
+
 export function askSales(
   question: string,
   tools: ToolDefinition[],
@@ -39,6 +45,12 @@ export function askSales(
       message: decision.message,
       suggestions: decision.options.map((option) => option.question),
     };
+  if (decision.kind === "help")
+    return {
+      status: "help",
+      message: decision.message,
+      suggestions: decision.questions,
+    };
   if (decision.kind === "refusal")
     return {
       status: "declined",
@@ -48,11 +60,12 @@ export function askSales(
           : decision.reason,
       message: decision.message,
     };
-  const { action, arguments: query } = decision;
+  const { action, arguments: query, assumedMetric } = decision;
   const result = runQuery(action, query);
   return {
     status: "answered",
-    message: describeAnswer(query, result),
+    message:
+      describeAnswer(query, result) + (assumedMetric ? assumption(query) : ""),
     action,
     query,
     result,

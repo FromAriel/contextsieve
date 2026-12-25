@@ -37,6 +37,10 @@ export const metricWording = {
       "takings",
       "gross",
       "grossed",
+      "money maker",
+      "money makers",
+      "moneymaker",
+      "moneymakers",
       "sales value",
       "value of sales",
       "value of the sales",
@@ -58,6 +62,8 @@ export const metricWording = {
         "brought",
         "take in",
         "took in",
+        "did we pull in",
+        "how much came in",
         "generate",
         "generated",
         "generates",
@@ -105,6 +111,18 @@ export const metricWording = {
         "least sold",
         "most popular",
         "least popular",
+        "how popular",
+        "popularity",
+        "seller",
+        "sellers",
+        "most bought",
+        "least bought",
+        "most purchased",
+        "least purchased",
+        "most ordered",
+        "least ordered",
+        "moved the? most",
+        "moved the? least",
         "most items",
         "fewest items",
         "least items",
@@ -115,6 +133,57 @@ export const metricWording = {
     },
   ],
 } as const;
+
+/**
+ * Casual words that ask for products by units sold, and in which order. They
+ * are read before exclusions, because "not selling" leaves nothing out.
+ */
+export const demandWording = {
+  highest: [
+    "popular",
+    "hot",
+    "in demand",
+    "what is? selling",
+    "what sells",
+    "what are we selling",
+    "what do people buy",
+    "what are people buying",
+    "what do our? customers buy",
+    "what are our? customers buying",
+  ],
+  lowest: [
+    "unpopular",
+    "not popular",
+    "not selling",
+    "isnt selling",
+    "arent selling",
+    "not moving",
+    "slow seller",
+    "slow sellers",
+    "slow selling",
+    "slow mover",
+    "slow movers",
+    "slow moving",
+    "poor seller",
+    "poor sellers",
+  ],
+} as const;
+/** Order words that only strengthen the ones above, as in "most unpopular". */
+export const strengtheners = ["most", "top", "biggest", "more"];
+
+/** With no measure named, these mean units sold, and the answer says so. */
+export const paceWords = ["busiest", "quietest", "slowest"];
+
+/**
+ * "How did we do last month?" means revenue, and the answer says so. The whole
+ * question may use only these words, apart from names and dates.
+ */
+export const howItWentWords = (
+  "how would is are was were did do does doing done have has been we us you " +
+  "the a in for at this it business shop store company things going go went ok okay"
+).split(" ");
+/** What "how is…" can be about, when no name or date says. */
+export const businessNouns = ["we", "business", "shop", "store", "things"];
 
 /** Nouns for each thing that can be ranked. */
 export const groupNouns = {
@@ -153,6 +222,7 @@ export const orderWording = {
     "strongest",
     "leading",
     "maximum",
+    "busiest",
     "more",
     "bestselling",
     "bestseller",
@@ -170,6 +240,7 @@ export const orderWording = {
     "weakest",
     "poorest",
     "slowest",
+    "quietest",
     "minimum",
     "less",
     "fewer",
@@ -244,6 +315,11 @@ export const shortForms: Record<string, string> = {
   yr: "year",
   mth: "month",
   mths: "months",
+  qty: "quantity",
+  rev: "revenue",
+  whats: "what",
+  hows: "how",
+  howd: "how",
 };
 
 export const monthNames = [
@@ -274,6 +350,10 @@ export const monthShortNames: Record<string, number> = {
   nov: 11,
   dec: 12,
 };
+/** First and last month of a season that people name in place of its months. */
+export const seasonMonths: Record<string, [number, number]> = {
+  summer: [6, 8],
+};
 /** "may" in lower case is a month only after one of these, or before a year. */
 export const monthLeads = [
   "in",
@@ -299,6 +379,8 @@ export const periodWording = {
   previous: ["last", "previous", "prior"],
   /** "Past month" may mean the last 30 days, so it is unclear. */
   rolling: ["past"],
+  /** "The last few months" does not say how many. */
+  vague: ["few", "several"],
   allTime: [
     "ever",
     "overall",
@@ -315,7 +397,7 @@ export const periodWording = {
     "from the beginning",
   ],
   yearToDate: ["ytd", "year to date", "since the? start of the year"],
-  monthToDate: ["mtd", "month to date"],
+  monthToDate: ["mtd", "month to date", "right now", "at the moment"],
   toDate: ["so far", "to date"],
   openStart: ["since", "starting", "starting in", "starting from", "after"],
   openEnd: ["until", "till", "before", "up to", "through", "by"],
@@ -433,6 +515,8 @@ export const harmlessWording = [
   "did people purchase",
   "did people spend",
   "do people buy",
+  "what do our? customers buy",
+  "what are our? customers buying",
 ];
 
 export type UnsupportedReason =
@@ -713,11 +797,11 @@ export const unsupportedWording: Partial<Record<UnsupportedReason, string[]>> =
 
 /** Words that carry no fact. Anything outside every list stops the plan. */
 export const neutralWords = (
-  "a an the of in on at for from to with within during over through throughout " +
+  "help a an the of in on at for from to with within during over through throughout " +
   "and so as it its is are was were be been do does did done has have had can " +
   "could would should may might please kindly thanks thank hi hey hello ok okay " +
   "me my i am we us our ours you your they them there that these those " +
-  "lets some any actually really together thing things " +
+  "lets some any actually really together thing things stuff " +
   "what which where when how much many show tell give get got find list name " +
   "display see know want need like look looking pull report summary summarise " +
   "summarize question answer about figure figures number numbers data amount " +
@@ -731,4 +815,155 @@ export const neutralWords = (
   "product products item items category categories region regions area areas " +
   "one values value result results terms based said then out using use worth " +
   "breakdown different various customers"
+).split(" ");
+
+/** Said around a question. On its own, it gets a friendly reply. */
+export const courtesyWording = {
+  all: (
+    "hi hello hey there good morning afternoon evening ok okay please " +
+    "thanks thank you so very much cool great perfect awesome bye goodbye"
+  ).split(" "),
+  closing: ["thanks", "thank", "bye", "goodbye", "please"],
+};
+
+/** Whole questions about the tool itself, by what the reply should cover. */
+export const helpWording = {
+  general: [
+    "help",
+    "help me",
+    "i need help",
+    "i need some? help",
+    "can you help",
+    "can you help me",
+    "what can you do",
+    "what can you do for me",
+    "what do you do",
+    "what does this do",
+    "what can you tell me",
+    "what can you answer",
+    "what can you help me? with",
+    "what can i do",
+    "what can i do here",
+    "what can i ask",
+    "what can i ask you",
+    "what can i ask about",
+    "what can i ask you about",
+    "what should i ask",
+    "what do i ask",
+    "what do i do",
+    "what questions can i ask",
+    "what kind of questions can i ask",
+    "what sort of questions can i ask",
+    "what kinds of questions can i ask",
+    "how does this work",
+    "how does it work",
+    "how do you work",
+    "how do i use this",
+    "how do i use it",
+    "how do i start",
+    "how do i ask",
+    "where do i start",
+    "what is? this",
+    "what is? this for",
+    "what are you",
+    "who are you",
+    "who is? this",
+    "what do you know",
+    "what do you know about",
+    "example",
+    "examples",
+    "example questions",
+    "show me? some? examples",
+    "show me an example",
+    "give me some? examples",
+    "give me an example",
+    "some examples",
+    "i am lost",
+    "im lost",
+    "i am confused",
+    "im confused",
+    "i am stuck",
+    "im stuck",
+    "i dont know",
+    "i dont know what to ask",
+    "i dont understand",
+    "tell me more",
+    "how is? it going",
+    "instructions",
+    "options",
+    "what are my options",
+    "menu",
+    "commands",
+  ],
+  names: [
+    "what do you have",
+    "what do you sell",
+    "what do we sell",
+    "what does the? shop sell",
+    "what does this shop sell",
+    "what does the? store sell",
+    "what products do you have",
+    "what products do you sell",
+    "what products do we have",
+    "what products do we sell",
+    "what products are there",
+    "which products do you have",
+    "which products do you sell",
+    "which products are there",
+    "what items do you have",
+    "what items do you sell",
+    "what are the? products",
+    "what are your products",
+    "list products",
+    "list the products",
+    "list all products",
+    "list all the? products",
+    "list your products",
+    "show me? the? products",
+    "show me? all the? products",
+    "product list",
+    "products",
+    "what categories do you have",
+    "what categories are there",
+    "what are the? categories",
+    "list the? categories",
+    "categories",
+    "what regions do you have",
+    "what regions are there",
+    "what are the? regions",
+    "list the? regions",
+    "regions",
+  ],
+  dates: [
+    "how far back does the? data go",
+    "how far back does this go",
+    "how far back does it go",
+    "how far back do you go",
+    "how far back can i ask",
+    "how much data do you have",
+    "how much data is there",
+    "how old is the? data",
+    "how recent is the? data",
+    "how current is the? data",
+    "how up to date is the? data",
+    "when does the? data start",
+    "when does the? data end",
+    "what dates do you have",
+    "what dates do you cover",
+    "what dates does this cover",
+    "what dates can i ask about",
+    "what period does this cover",
+    "what period do you cover",
+    "what months do you have",
+    "what months can i ask about",
+  ],
+};
+
+/** A question with none of these, and no fact in it, is not about sales. */
+export const businessWords = (
+  "sale sales sold sell sells selling seller sellers buy buys bought buying " +
+  "purchase purchased purchases ordered report summary summarise summarize " +
+  "figure figures number numbers total totals sum amount value worth " +
+  "perform performed performs performing performance performer performers " +
+  "come comes came popular result results breakdown month months year years"
 ).split(" ");

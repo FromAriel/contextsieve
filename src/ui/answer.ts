@@ -23,6 +23,7 @@ function understood(
   query: QueryArguments,
   result: QueryResult,
   data: DatasetSummary,
+  assumedMetric = false,
 ) {
   const notes = [dateRange(result), coverageNote(result, data.firstDay)].filter(
     Boolean,
@@ -32,7 +33,19 @@ function understood(
     { class: "cs-understood" },
     el("h3", {}, "How the question was read"),
     definitions("cs-facts", [
-      ["Measure", metricName(query.metric)],
+      [
+        "Measure",
+        [
+          metricName(query.metric),
+          assumedMetric
+            ? el(
+                "span",
+                { class: "cs-note" },
+                "Your question didn’t say, so this was assumed.",
+              )
+            : null,
+        ],
+      ],
       [
         "Period",
         [
@@ -175,13 +188,13 @@ function finding(
 }
 
 export function answerBody(
-  { arguments: query, result }: Answer,
+  { arguments: query, result, assumedMetric }: Answer,
   data: DatasetSummary,
 ) {
   return el(
     "div",
     { class: "cs-finding" },
     finding(query, result, data),
-    understood(query, result, data),
+    understood(query, result, data, assumedMetric),
   );
 }

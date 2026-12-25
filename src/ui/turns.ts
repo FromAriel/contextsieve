@@ -74,6 +74,12 @@ export function describeTurn({ state }: Turn): Verdict {
             label: "Can’t answer that",
             summary: "Not something it can answer",
           };
+    case "help":
+      return {
+        icon: "message",
+        label: "What you can ask",
+        summary: "Help and examples",
+      };
     case "message":
       return {
         icon: "message",

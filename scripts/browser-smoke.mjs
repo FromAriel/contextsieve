@@ -181,6 +181,15 @@ try {
     requests.filter((path) => path === "/needle/needle3.cact").length;
   assert.equal(modelRequests(), 0, "Plain code should not download the model");
 
+  const help = await ask("help");
+  assert.equal(help.receipt, undefined);
+  const example = page.locator(".cs-stage .cs-option").first();
+  const suggested = await ask(await example.innerText(), () => example.click());
+  assert.equal(suggested.receipt?.status, "succeeded");
+
+  const loose = await ask("How'd we do last month?");
+  assert.match(loose.text, /Your question didn’t say/);
+
   const unclear = await ask("What was the best product last quarter?");
   assert.match(unclear.text, /units sold or revenue/i);
   assert.equal(await page.locator(".cs-option").count(), 2);
@@ -334,7 +343,7 @@ try {
     `Double-checks that needed a confirmation: ${disagreements} of 2`,
   );
   console.log(
-    "Passed: exact answers, clarification, refusal, cancel, optional double-check, private file, direct action, and no outside requests or storage.",
+    "Passed: exact answers, help, clarification, refusal, cancel, optional double-check, private file, direct action, and no outside requests or storage.",
   );
 } finally {
   await browser?.close();

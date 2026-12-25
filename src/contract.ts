@@ -61,11 +61,26 @@ export interface Refusal {
   message: string;
 }
 
+/** Says what can be asked. No sales data is read for it. */
+export interface Help {
+  kind: "help";
+  message: string;
+  /** Complete questions that can be asked as they stand. */
+  questions: string[];
+}
+
 /** What the planner decided before any data was read. */
 export type PlanDecision = (
-  | { kind: "call"; action: ActionName; arguments: QueryArguments }
+  | {
+      kind: "call";
+      action: ActionName;
+      arguments: QueryArguments;
+      /** The question named no measure, so a sensible one was chosen. */
+      assumedMetric?: true;
+    }
   | Clarification
   | Refusal
+  | Help
 ) & { trace: PlannerTrace };
 
 export interface PlannerTrace {
@@ -99,9 +114,11 @@ export type TurnOutcome = (
       receipt: Record<string, unknown>;
       /** UTF-8 size of the result that was returned to the requester. */
       returnedBytes: number;
+      assumedMetric?: true;
     }
   | Clarification
   | Refusal
+  | Help
   /** Hosted models may reply in prose without calling an action. */
   | { kind: "message"; message: string }
 ) & {

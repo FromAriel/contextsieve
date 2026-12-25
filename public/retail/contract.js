@@ -201,7 +201,7 @@ export function defineAsk({ totalSales, rankSales }) {
       properties: {
         status: {
           type: "string",
-          enum: ["answered", "needs_detail", "declined"],
+          enum: ["answered", "needs_detail", "declined", "help"],
         },
         reason: {
           type: "string",
