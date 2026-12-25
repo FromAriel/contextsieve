@@ -1,7 +1,8 @@
 // Opens the association's site in a fresh Edge profile and has it ask the shop's
 // agent across two origins. The hosted model is a scripted stand-in, so this
 // proves the wiring and the limits, not how well a live model behaves.
-// Pass --shop=<address> to call a published shop.
+// Pass --shop=<address> to call a published shop, and --association=<address>
+// as well to open a published association.
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { build } from "vite";
@@ -80,17 +81,28 @@ const asStream = (delta, model) =>
     .map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`)
     .join("") + "data: [DONE]\n\n";
 
-const publishedShop = process.argv
-  .find((option) => option.startsWith("--shop="))
-  ?.slice("--shop=".length);
+const addressFrom = (option) =>
+  process.argv.find((item) => item.startsWith(option))?.slice(option.length);
+const publishedShop = addressFrom("--shop=");
+const publishedAssociation = addressFrom("--association=");
 if (!publishedShop && !process.argv.includes("--no-build"))
   await build({ logLevel: "warn" });
-const sites = await serveSites({ publishedShop });
+const sites = await serveSites({ publishedShop, publishedAssociation });
 let browser;
 try {
   browser = await chromium.launch({
     channel: process.env.BROWSER_CHANNEL || "msedge",
   });
+  // A click before the page's script has run would reload it and be lost.
+  const plain = await browser.newContext({ javaScriptEnabled: false });
+  const unready = await plain.newPage();
+  await unready.goto(sites.associationUrl);
+  for (const control of ["send", "key-save"])
+    assert(
+      await unready.locator(`[data-agent-check="${control}"]`).isDisabled(),
+    );
+  await plain.close();
+
   const context = await browser.newContext({ serviceWorkers: "block" });
   const requests = [];
   const modelRequests = [];

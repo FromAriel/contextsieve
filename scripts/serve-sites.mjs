@@ -14,6 +14,8 @@ export async function serveSites({
   associationPort = 0,
   /** A published shop to call, instead of serving the local build. */
   publishedShop,
+  /** A published association to open. It already names its own shop. */
+  publishedAssociation,
   ...line
 } = {}) {
   const shop = publishedShop
@@ -25,19 +27,23 @@ export async function serveSites({
       });
   const shopUrl = publishedShop ?? `http://localhost:${shop?.port}${shopPath}`;
   const shopOrigin = new URL(shopUrl).origin;
-  await buildAssociation(shopUrl);
-  const association = await hostStatic(associationFolder, {
-    path: associationPath,
-    port: associationPort,
-    ...line,
-  });
-  const associationOrigin = `http://127.0.0.1:${association.port}`;
+  if (!publishedAssociation) await buildAssociation(shopUrl);
+  const association = publishedAssociation
+    ? undefined
+    : await hostStatic(associationFolder, {
+        path: associationPath,
+        port: associationPort,
+        ...line,
+      });
+  const associationUrl =
+    publishedAssociation ??
+    `http://127.0.0.1:${association?.port}${associationPath}`;
   return {
     shopOrigin,
     shopUrl,
-    associationOrigin,
-    associationUrl: associationOrigin + associationPath,
-    close: () => Promise.all([shop?.close(), association.close()]),
+    associationOrigin: new URL(associationUrl).origin,
+    associationUrl,
+    close: () => Promise.all([shop?.close(), association?.close()]),
   };
 }
 

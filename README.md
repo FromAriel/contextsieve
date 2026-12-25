@@ -1,6 +1,6 @@
 # ContextSieve
 
-**[Try the shop](https://fromariel.github.io/contextsieve/)**
+**[Try the shop](https://fromariel.github.io/contextsieve/)** or [ask it from another site](https://merchants.vibes-code.com/).
 
 An agent that already knows how to look things up, so other agents don't have to. Another site's agent, or a person, asks about a small shop's sales in plain words. The shop's agent picks the right query and returns only the exact figure, not the order book. Everything runs in the browser, on the open agentic web runtime from Cognizant's challenge.
 
@@ -59,7 +59,7 @@ npm run test:attacks
 npm run test:conformance
 ```
 
-The production build is in `dist/`. The browser smoke test uses an installed Microsoft Edge by default. Set `$env:BROWSER_CHANNEL = 'chrome'` to use an installed Chrome. The test opens a fresh browser context and checks exact answers, help and its examples, a clarification, a refusal, cancelling, the Needle double-check, a private file, direct action calls, and that nothing is stored or sent outside the site. Add `-- --dev` to exercise the development server. `test:sites` has the association ask the shop, first without a key and then with a scripted stand-in for the hosted model. `test:attacks` tries a hostile caller, shop and sales file, and a provider that echoes the key. `test:conformance` downloads the organizer's checker once and runs it on both sites, or on a published address you add after `--`. These tests serve the build from a subfolder, as GitHub Pages does. To test the published shop instead, add `-- --site=<address>` to `test:browser` or `-- --shop=<address>` to `test:sites`.
+The production build is in `dist/`. The browser smoke test uses an installed Microsoft Edge by default. Set `$env:BROWSER_CHANNEL = 'chrome'` to use an installed Chrome. The test opens a fresh browser context and checks exact answers, help and its examples, a clarification, a refusal, cancelling, the Needle double-check, a private file, direct action calls, and that nothing is stored or sent outside the site. Add `-- --dev` to exercise the development server. `test:sites` has the association ask the shop, first without a key and then with a scripted stand-in for the hosted model. `test:attacks` tries a hostile caller, shop and sales file, and a provider that echoes the key. `test:conformance` downloads the organizer's checker once and runs it on both sites, or on a published address you add after `--`. These tests serve the build from a subfolder, as GitHub Pages does. To test the published shop instead, add `-- --site=<address>` to `test:browser` or `-- --shop=<address> --association=<address>` to `test:sites`.
 
 The query rules are in the [contract](docs/planning/CONTRACT.md), and the accuracy test is in [eval](eval/README.md).
 
