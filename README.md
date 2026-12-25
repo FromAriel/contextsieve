@@ -62,3 +62,7 @@ npm run test:conformance
 The production build is in `dist/`. The browser smoke test uses an installed Microsoft Edge by default. Set `$env:BROWSER_CHANNEL = 'chrome'` to use an installed Chrome. The test opens a fresh browser context and checks exact answers, a clarification, a refusal, cancelling, the Needle double-check, a private file, direct action calls, and that nothing is stored or sent outside the site. Add `-- --dev` to exercise the development server. `test:sites` has the association ask the shop, first without a key and then with a scripted stand-in for the hosted model. `test:attacks` tries a hostile caller, shop and sales file, and a provider that echoes the key. `test:conformance` downloads the organizer's checker once and runs it on both sites, or on a published address you add after `--`. These tests serve the build from a subfolder, as GitHub Pages does. To test the published shop instead, add `-- --site=<address>` to `test:browser` or `-- --shop=<address>` to `test:sites`.
 
 The query rules are in the [contract](docs/planning/CONTRACT.md), and the accuracy test is in [eval](eval/README.md).
+
+## License
+
+ContextSieve is licensed under the [Apache License 2.0](LICENSE). The runtime in `public/runtime/` and the bridge page come from Cognizant's project under the same license, as the [notice](NOTICE) says. The Needle 3 model and Cactus engine are downloaded separately, and their licenses are downloaded with them.

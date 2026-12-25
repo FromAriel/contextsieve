@@ -1,0 +1,6 @@
+ContextSieve
+Copyright 2026 FromAriel (https://github.com/FromAriel)
+
+public/runtime/ and public/bridge/action-bridge.html are copied unmodified from
+Cognizant AI Lab's agentic-web project, under the Apache License 2.0:
+https://github.com/cognizant-ai-labs/agentic-web
