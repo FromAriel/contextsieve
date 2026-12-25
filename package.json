@@ -1,0 +1,39 @@
+{
+  "name": "contextsieve",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "assets:fetch": "node scripts/needle-assets.mjs",
+    "assets:verify": "node scripts/needle-assets.mjs --verify",
+    "predev": "npm run assets:verify && npm run build:reader",
+    "dev": "vite --host 127.0.0.1",
+    "format:check": "prettier --check index.html package.json tsconfig.json vite.config.ts scripts src dev tests eval \"public/*.json\" public/retail \"public/bridge/*.{js,json}\" association",
+    "lint": "oxlint --deny-warnings src dev scripts tests eval public/retail public/bridge association",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node --test \"tests/**/*.test.{ts,mjs}\"",
+    "prebuild": "npm run assets:verify && npm run build:reader",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "build:reader": "node scripts/build-reader.mjs",
+    "pretypecheck": "npm run build:reader",
+    "pretest:unit": "npm run build:reader",
+    "build:association": "node scripts/build-association.mjs",
+    "preview:sites": "node scripts/serve-sites.mjs",
+    "test:sites": "node scripts/two-sites-test.mjs",
+    "test:attacks": "node scripts/attack-test.mjs",
+    "test:conformance": "node scripts/conformance.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "oxlint": "1.99.0",
+    "playwright-core": "1.66.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "vite": "8.4.4"
+  }
+}

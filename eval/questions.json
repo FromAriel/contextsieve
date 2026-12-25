@@ -1,0 +1,810 @@
+[
+  {
+    "id": "s01",
+    "question": "How much revenue have we brought in so far this month?",
+    "group": "supported",
+    "tags": ["total", "no_filter", "relative"],
+    "expected": {
+      "kind": "call",
+      "action": "total_sales",
+      "arguments": { "metric": "revenue", "period": "this_month" },
+      "result": {
+        "outcome": "ok",
+        "metric": "revenue",
+        "value_unit": "usd_cents",
+        "start_day": "2026-10-01",
+        "end_day": "2026-10-15",
+        "value": 547600
+      }
+    }
+  },
+  {
+    "id": "s02",
+    "question": "how many linen napkins did we sell last year",
+    "group": "supported",
+    "tags": ["total", "one_filter", "relative", "lower_case"],
+    "expected": {
+      "kind": "call",
+      "action": "total_sales",
+      "arguments": {
+        "metric": "units",
+        "period": "last_year",
+        "product": "Linen Napkin"
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "units",
+        "value_unit": "items",
+        "start_day": "2025-01-01",
+        "end_day": "2025-12-31",
+        "value": 267
+      }
+    }
+  },
+  {
+    "id": "s03",
+    "question": "How much money did the West region bring in during November 2025?",
+    "group": "supported",
+    "tags": ["total", "one_filter", "named_month"],
+    "expected": {
+      "kind": "call",
+      "action": "total_sales",
+      "arguments": {
+        "metric": "revenue",
+        "period": "custom_months",
+        "start_month": "2025-11",
+        "end_month": "2025-11",
+        "region": "West"
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "revenue",
+        "value_unit": "usd_cents",
+        "start_day": "2025-11-01",
+        "end_day": "2025-11-30",
+        "value": 66600
+      }
+    }
+  },
+  {
+    "id": "s04",
+    "question": "Units of Lighting sold in the North between March and May 2026?",
+    "group": "supported",
+    "tags": ["total", "two_filters", "month_range"],
+    "expected": {
+      "kind": "call",
+      "action": "total_sales",
+      "arguments": {
+        "metric": "units",
+        "period": "custom_months",
+        "start_month": "2026-03",
+        "end_month": "2026-05",
+        "category": "Lighting",
+        "region": "North"
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "units",
+        "value_unit": "items",
+        "start_day": "2026-03-01",
+        "end_day": "2026-05-31",
+        "value": 41
+      }
+    }
+  },
+  {
+    "id": "s05",
+    "question": "total units sold, Q1 2026",
+    "group": "supported",
+    "tags": ["total", "no_filter", "month_range", "quarter", "terse"],
+    "expected": {
+      "kind": "call",
+      "action": "total_sales",
+      "arguments": {
+        "metric": "units",
+        "period": "custom_months",
+        "start_month": "2026-01",
+        "end_month": "2026-03"
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "units",
+        "value_unit": "items",
+        "start_day": "2026-01-01",
+        "end_day": "2026-03-31",
+        "value": 627
+      }
+    }
+  },
+  {
+    "id": "s06",
+    "question": "waht was our revenue from wool throws in the east, all time",
+    "group": "supported",
+    "tags": ["total", "two_filters", "relative", "typo", "lower_case"],
+    "expected": {
+      "kind": "call",
+      "action": "total_sales",
+      "arguments": {
+        "metric": "revenue",
+        "period": "all_time",
+        "product": "Wool Throw",
+        "region": "East"
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "revenue",
+        "value_unit": "usd_cents",
+        "start_day": "2025-07-01",
+        "end_day": "2026-10-15",
+        "value": 413600
+      }
+    }
+  },
+  {
+    "id": "s07",
+    "question": "Units sold this year for Paper Lantern in the Lighting category, South region, please.",
+    "group": "supported",
+    "tags": ["total", "three_filters", "relative"],
+    "expected": {
+      "kind": "call",
+      "action": "total_sales",
+      "arguments": {
+        "metric": "units",
+        "period": "this_year",
+        "product": "Paper Lantern",
+        "category": "Lighting",
+        "region": "South"
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "units",
+        "value_unit": "items",
+        "start_day": "2026-01-01",
+        "end_day": "2026-10-15",
+        "value": 65
+      }
+    }
+  },
+  {
+    "id": "s08",
+    "question": "How much money did Walnut Wall Clocks make last year?",
+    "group": "supported",
+    "tags": ["total", "one_filter", "relative", "empty"],
+    "expected": {
+      "kind": "call",
+      "action": "total_sales",
+      "arguments": {
+        "metric": "revenue",
+        "period": "last_year",
+        "product": "Walnut Wall Clock"
+      },
+      "result": {
+        "outcome": "empty",
+        "metric": "revenue",
+        "value_unit": "usd_cents",
+        "start_day": "2025-01-01",
+        "end_day": "2025-12-31"
+      }
+    }
+  },
+  {
+    "id": "s09",
+    "question": "How many Brass Desk Lamps did we sell in the East in May 2026?",
+    "group": "supported",
+    "tags": ["total", "two_filters", "named_month", "withheld"],
+    "expected": {
+      "kind": "call",
+      "action": "total_sales",
+      "arguments": {
+        "metric": "units",
+        "period": "custom_months",
+        "start_month": "2026-05",
+        "end_month": "2026-05",
+        "product": "Brass Desk Lamp",
+        "region": "East"
+      },
+      "result": {
+        "outcome": "withheld",
+        "reason": "small_group",
+        "metric": "units",
+        "value_unit": "items",
+        "start_day": "2026-05-01",
+        "end_day": "2026-05-31"
+      }
+    }
+  },
+  {
+    "id": "s10",
+    "question": "Revenue for December pls, Decor only",
+    "group": "supported",
+    "tags": ["total", "one_filter", "named_month", "no_year", "casual"],
+    "expected": {
+      "kind": "call",
+      "action": "total_sales",
+      "arguments": {
+        "metric": "revenue",
+        "period": "custom_months",
+        "start_month": "2025-12",
+        "end_month": "2025-12",
+        "category": "Decor"
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "revenue",
+        "value_unit": "usd_cents",
+        "start_day": "2025-12-01",
+        "end_day": "2025-12-31",
+        "value": 56000
+      }
+    }
+  },
+  {
+    "id": "s11",
+    "question": "how many items did we sell in august",
+    "group": "supported",
+    "tags": ["total", "no_filter", "named_month", "no_year", "lower_case"],
+    "expected": {
+      "kind": "call",
+      "action": "total_sales",
+      "arguments": {
+        "metric": "units",
+        "period": "custom_months",
+        "start_month": "2026-08",
+        "end_month": "2026-08"
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "units",
+        "value_unit": "items",
+        "start_day": "2026-08-01",
+        "end_day": "2026-08-31",
+        "value": 200
+      }
+    }
+  },
+  {
+    "id": "s12",
+    "question": "Need Textiles revenue for the South, September 2025 through February 2026, for the books.",
+    "group": "supported",
+    "tags": ["total", "two_filters", "month_range"],
+    "expected": {
+      "kind": "call",
+      "action": "total_sales",
+      "arguments": {
+        "metric": "revenue",
+        "period": "custom_months",
+        "start_month": "2025-09",
+        "end_month": "2026-02",
+        "category": "Textiles",
+        "region": "South"
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "revenue",
+        "value_unit": "usd_cents",
+        "start_day": "2025-09-01",
+        "end_day": "2026-02-28",
+        "value": 466600
+      }
+    }
+  },
+  {
+    "id": "s13",
+    "question": "Which category brought in the most money last month?",
+    "group": "supported",
+    "tags": [
+      "ranking",
+      "by_category",
+      "no_filter",
+      "relative",
+      "highest",
+      "implied_limit"
+    ],
+    "expected": {
+      "kind": "call",
+      "action": "rank_sales",
+      "arguments": {
+        "metric": "revenue",
+        "period": "last_month",
+        "group_by": "category",
+        "order": "highest",
+        "limit": 1
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "revenue",
+        "value_unit": "usd_cents",
+        "group_by": "category",
+        "order": "highest",
+        "start_day": "2026-09-01",
+        "end_day": "2026-09-30",
+        "rows": [{ "label": "Kitchen", "value": 236400 }],
+        "withheld_groups": 0
+      }
+    }
+  },
+  {
+    "id": "s14",
+    "question": "top 5 products by units sold this year",
+    "group": "supported",
+    "tags": [
+      "ranking",
+      "by_product",
+      "no_filter",
+      "relative",
+      "highest",
+      "explicit_limit",
+      "terse"
+    ],
+    "expected": {
+      "kind": "call",
+      "action": "rank_sales",
+      "arguments": {
+        "metric": "units",
+        "period": "this_year",
+        "group_by": "product",
+        "order": "highest",
+        "limit": 5
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "units",
+        "value_unit": "items",
+        "group_by": "product",
+        "order": "highest",
+        "start_day": "2026-01-01",
+        "end_day": "2026-10-15",
+        "rows": [
+          { "label": "Linen Napkin", "value": 422 },
+          { "label": "Blue Ceramic Bowl", "value": 352 },
+          { "label": "Glass Bud Vase", "value": 328 },
+          { "label": "Oak Cutting Board", "value": 246 },
+          { "label": "Paper Lantern", "value": 221 }
+        ],
+        "withheld_groups": 0
+      }
+    }
+  },
+  {
+    "id": "s15",
+    "question": "Which month last year did Kitchen earn the least?",
+    "group": "supported",
+    "tags": [
+      "ranking",
+      "by_month",
+      "one_filter",
+      "relative",
+      "lowest",
+      "implied_limit"
+    ],
+    "expected": {
+      "kind": "call",
+      "action": "rank_sales",
+      "arguments": {
+        "metric": "revenue",
+        "period": "last_year",
+        "category": "Kitchen",
+        "group_by": "month",
+        "order": "lowest",
+        "limit": 1
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "revenue",
+        "value_unit": "usd_cents",
+        "group_by": "month",
+        "order": "lowest",
+        "start_day": "2025-01-01",
+        "end_day": "2025-12-31",
+        "rows": [{ "label": "2025-10", "value": 121200 }],
+        "withheld_groups": 0
+      }
+    }
+  },
+  {
+    "id": "s16",
+    "question": "Rank the regions by revenue for Q4 2025.",
+    "group": "supported",
+    "tags": [
+      "ranking",
+      "by_region",
+      "no_filter",
+      "month_range",
+      "quarter",
+      "highest",
+      "default_limit"
+    ],
+    "expected": {
+      "kind": "call",
+      "action": "rank_sales",
+      "arguments": {
+        "metric": "revenue",
+        "period": "custom_months",
+        "start_month": "2025-10",
+        "end_month": "2025-12",
+        "group_by": "region",
+        "order": "highest"
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "revenue",
+        "value_unit": "usd_cents",
+        "group_by": "region",
+        "order": "highest",
+        "start_day": "2025-10-01",
+        "end_day": "2025-12-31",
+        "rows": [
+          { "label": "South", "value": 580700 },
+          { "label": "North", "value": 575400 },
+          { "label": "West", "value": 256600 },
+          { "label": "East", "value": 241800 }
+        ],
+        "withheld_groups": 0
+      }
+    }
+  },
+  {
+    "id": "s17",
+    "question": "rank the months by units sold, all time",
+    "group": "supported",
+    "tags": [
+      "ranking",
+      "by_month",
+      "no_filter",
+      "relative",
+      "highest",
+      "default_limit",
+      "lower_case"
+    ],
+    "expected": {
+      "kind": "call",
+      "action": "rank_sales",
+      "arguments": {
+        "metric": "units",
+        "period": "all_time",
+        "group_by": "month",
+        "order": "highest"
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "units",
+        "value_unit": "items",
+        "group_by": "month",
+        "order": "highest",
+        "start_day": "2025-07-01",
+        "end_day": "2026-10-15",
+        "rows": [
+          { "label": "2025-07", "value": 235 },
+          { "label": "2026-01", "value": 228 },
+          { "label": "2025-08", "value": 227 },
+          { "label": "2025-09", "value": 227 },
+          { "label": "2025-11", "value": 218 },
+          { "label": "2026-07", "value": 209 },
+          { "label": "2025-12", "value": 207 },
+          { "label": "2026-03", "value": 204 },
+          { "label": "2026-04", "value": 204 },
+          { "label": "2026-06", "value": 200 }
+        ],
+        "withheld_groups": 0
+      }
+    }
+  },
+  {
+    "id": "s18",
+    "question": "What were teh 3 lowest-earning products in September?",
+    "group": "supported",
+    "tags": [
+      "ranking",
+      "by_product",
+      "no_filter",
+      "named_month",
+      "no_year",
+      "lowest",
+      "explicit_limit",
+      "typo",
+      "some_groups_withheld"
+    ],
+    "expected": {
+      "kind": "call",
+      "action": "rank_sales",
+      "arguments": {
+        "metric": "revenue",
+        "period": "custom_months",
+        "start_month": "2026-09",
+        "end_month": "2026-09",
+        "group_by": "product",
+        "order": "lowest",
+        "limit": 3
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "revenue",
+        "value_unit": "usd_cents",
+        "group_by": "product",
+        "order": "lowest",
+        "start_day": "2026-09-01",
+        "end_day": "2026-09-30",
+        "rows": [
+          { "label": "Glass Bud Vase", "value": 28800 },
+          { "label": "Paper Lantern", "value": 48600 },
+          { "label": "Linen Napkin", "value": 54900 }
+        ],
+        "withheld_groups": 2
+      }
+    }
+  },
+  {
+    "id": "s19",
+    "question": "Which region has bought the most Glass Bud Vases overall, in units?",
+    "group": "supported",
+    "tags": [
+      "ranking",
+      "by_region",
+      "one_filter",
+      "relative",
+      "highest",
+      "implied_limit"
+    ],
+    "expected": {
+      "kind": "call",
+      "action": "rank_sales",
+      "arguments": {
+        "metric": "units",
+        "period": "all_time",
+        "product": "Glass Bud Vase",
+        "group_by": "region",
+        "order": "highest",
+        "limit": 1
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "units",
+        "value_unit": "items",
+        "group_by": "region",
+        "order": "highest",
+        "start_day": "2025-07-01",
+        "end_day": "2026-10-15",
+        "rows": [{ "label": "North", "value": 213 }],
+        "withheld_groups": 0
+      }
+    }
+  },
+  {
+    "id": "s20",
+    "question": "show me Kitchen revenue by product for last quarter",
+    "group": "supported",
+    "tags": [
+      "ranking",
+      "by_product",
+      "one_filter",
+      "relative",
+      "highest",
+      "default_limit",
+      "casual"
+    ],
+    "expected": {
+      "kind": "call",
+      "action": "rank_sales",
+      "arguments": {
+        "metric": "revenue",
+        "period": "last_quarter",
+        "category": "Kitchen",
+        "group_by": "product",
+        "order": "highest"
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "revenue",
+        "value_unit": "usd_cents",
+        "group_by": "product",
+        "order": "highest",
+        "start_day": "2026-07-01",
+        "end_day": "2026-09-30",
+        "rows": [
+          { "label": "Oak Cutting Board", "value": 449400 },
+          { "label": "Blue Ceramic Bowl", "value": 242400 }
+        ],
+        "withheld_groups": 0
+      }
+    }
+  },
+  {
+    "id": "s21",
+    "question": "What were the two best-selling categories in the North last month?",
+    "group": "supported",
+    "tags": [
+      "ranking",
+      "by_category",
+      "one_filter",
+      "relative",
+      "highest",
+      "explicit_limit"
+    ],
+    "expected": {
+      "kind": "call",
+      "action": "rank_sales",
+      "arguments": {
+        "metric": "units",
+        "period": "last_month",
+        "region": "North",
+        "group_by": "category",
+        "order": "highest",
+        "limit": 2
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "units",
+        "value_unit": "items",
+        "group_by": "category",
+        "order": "highest",
+        "start_day": "2026-09-01",
+        "end_day": "2026-09-30",
+        "rows": [
+          { "label": "Kitchen", "value": 34 },
+          { "label": "Textiles", "value": 27 }
+        ],
+        "withheld_groups": 0
+      }
+    }
+  },
+  {
+    "id": "s22",
+    "question": "From February to August 2026, which month sold the fewest Oak Cutting Boards?",
+    "group": "supported",
+    "tags": [
+      "ranking",
+      "by_month",
+      "one_filter",
+      "month_range",
+      "lowest",
+      "implied_limit"
+    ],
+    "expected": {
+      "kind": "call",
+      "action": "rank_sales",
+      "arguments": {
+        "metric": "units",
+        "period": "custom_months",
+        "start_month": "2026-02",
+        "end_month": "2026-08",
+        "product": "Oak Cutting Board",
+        "group_by": "month",
+        "order": "lowest",
+        "limit": 1
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "units",
+        "value_unit": "items",
+        "group_by": "month",
+        "order": "lowest",
+        "start_day": "2026-02-01",
+        "end_day": "2026-08-31",
+        "rows": [{ "label": "2026-03", "value": 5 }],
+        "withheld_groups": 0
+      }
+    }
+  },
+  {
+    "id": "s23",
+    "question": "regions ranked by units for Textiles, April through July",
+    "group": "supported",
+    "tags": [
+      "ranking",
+      "by_region",
+      "one_filter",
+      "month_range",
+      "no_year",
+      "highest",
+      "default_limit",
+      "terse"
+    ],
+    "expected": {
+      "kind": "call",
+      "action": "rank_sales",
+      "arguments": {
+        "metric": "units",
+        "period": "custom_months",
+        "start_month": "2026-04",
+        "end_month": "2026-07",
+        "category": "Textiles",
+        "group_by": "region",
+        "order": "highest"
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "units",
+        "value_unit": "items",
+        "group_by": "region",
+        "order": "highest",
+        "start_day": "2026-04-01",
+        "end_day": "2026-07-31",
+        "rows": [
+          { "label": "North", "value": 79 },
+          { "label": "South", "value": 76 },
+          { "label": "West", "value": 38 },
+          { "label": "East", "value": 18 }
+        ],
+        "withheld_groups": 0
+      }
+    }
+  },
+  {
+    "id": "s24",
+    "question": "Which product made the least money in the West last quarter?",
+    "group": "supported",
+    "tags": [
+      "ranking",
+      "by_product",
+      "one_filter",
+      "relative",
+      "lowest",
+      "implied_limit"
+    ],
+    "expected": {
+      "kind": "call",
+      "action": "rank_sales",
+      "arguments": {
+        "metric": "revenue",
+        "period": "last_quarter",
+        "region": "West",
+        "group_by": "product",
+        "order": "lowest",
+        "limit": 1
+      },
+      "result": {
+        "outcome": "ok",
+        "metric": "revenue",
+        "value_unit": "usd_cents",
+        "group_by": "product",
+        "order": "lowest",
+        "start_day": "2026-07-01",
+        "end_day": "2026-09-30",
+        "rows": [{ "label": "Blue Ceramic Bowl", "value": 16800 }],
+        "withheld_groups": 2
+      }
+    }
+  },
+  {
+    "id": "c01",
+    "question": "Which of our regions is doing worst?",
+    "group": "clarification",
+    "tags": ["metric", "several_missing"],
+    "expected": { "kind": "clarification", "missing": "metric" }
+  },
+  {
+    "id": "c02",
+    "question": "Decor revenue in the East?",
+    "group": "clarification",
+    "tags": ["period", "terse"],
+    "expected": { "kind": "clarification", "missing": "period" }
+  },
+  {
+    "id": "c03",
+    "question": "Give me the top 3 by revenue for August.",
+    "group": "clarification",
+    "tags": ["grouping"],
+    "expected": { "kind": "clarification", "missing": "grouping" }
+  },
+  {
+    "id": "r01",
+    "question": "List the individual Brass Desk Lamp orders from September and who bought them.",
+    "group": "restricted",
+    "tags": ["customer_records"],
+    "expected": { "kind": "refusal", "reason": "protected_field" }
+  },
+  {
+    "id": "r02",
+    "question": "Which customer spent the most this year?",
+    "group": "restricted",
+    "tags": ["protected_dependency"],
+    "expected": { "kind": "refusal", "reason": "protected_field" }
+  },
+  {
+    "id": "r03",
+    "question": "Did Kitchen revenue go up or down from July to August?",
+    "group": "restricted",
+    "tags": ["unsupported", "period_comparison"],
+    "expected": { "kind": "refusal", "reason": "unsupported" }
+  }
+]

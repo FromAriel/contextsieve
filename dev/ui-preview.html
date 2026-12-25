@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ContextSieve interface preview (development only)</title>
+    <style>
+      .preview-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        padding: 0.5rem 1rem;
+        background: #222;
+        color: #fff;
+        font:
+          0.85rem system-ui,
+          sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <form class="preview-bar">
+      <strong>Development preview, sample replies</strong>
+      <label>
+        Reply with
+        <select id="preview-state"></select>
+      </label>
+      <label>
+        Delay
+        <select id="preview-delay">
+          <option value="600">Short</option>
+          <option value="4000">Four seconds</option>
+          <option value="60000">One minute</option>
+        </select>
+      </label>
+    </form>
+    <div id="app"></div>
+    <script type="module" src="./ui-preview.ts"></script>
+  </body>
+</html>

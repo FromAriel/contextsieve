@@ -1,0 +1,35 @@
+{
+  "brand": "ContextSieve",
+  "networks": [
+    {
+      "name": "retail",
+      "front_man": "retail_assistant",
+      "hocon": "./retail.network.json",
+      "description": "Answers questions about a shop's total and ranked sales for people and for other sites' agents, without releasing customers or individual orders.",
+      "sample_queries": [
+        "How many units of Blue Ceramic Bowl sold last quarter?",
+        "Which region had the most revenue in August 2026?",
+        "Rank the categories by revenue this year."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "browser://plain-code",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed"
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true
+  },
+  "actions": {
+    "version": 1,
+    "module": "./retail/actions.js",
+    "agentTools": ["ask_sales", "total_sales", "rank_sales"],
+    "bridge": "./bridge/action-bridge.html"
+  }
+}

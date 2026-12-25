@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-association/
+public/needle/
+.bak/
+*.bak
+eval/results/
+
+# Personal working notes, kept out of any published history.
+AGENTS.md
+
+# Generated from src/reader by scripts/build-reader.mjs.
+public/retail/reader.js
+
+# Downloaded checker for scripts/conformance.mjs.
+.cache/
