@@ -1,5 +1,6 @@
 // Runs the built app in a fresh Edge profile and checks what it answers and sends.
-// Pass --dev to exercise the same flows through Vite's development transform.
+// Pass --dev to exercise the same flows through Vite's development transform,
+// or --site=<address> to test a published copy.
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { fileURLToPath } from "node:url";
@@ -8,16 +9,25 @@ import { orders } from "../public/retail/sales.js";
 import { hostStatic } from "./static-host.mjs";
 
 const dev = process.argv.includes("--dev");
+const published = process.argv
+  .find((option) => option.startsWith("--site="))
+  ?.slice("--site=".length);
 const answerTimeoutMs = 90_000;
 // The built app is tested from a subfolder, as GitHub Pages would serve it.
-const folder = dev ? "/" : "/contextsieve/";
-const server = dev
-  ? await createServer({
-      server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
-    })
-  : await hostStatic(fileURLToPath(new URL("../dist/", import.meta.url)), {
-      path: folder,
-    });
+const folder = published
+  ? new URL(published).pathname
+  : dev
+    ? "/"
+    : "/contextsieve/";
+const server = published
+  ? undefined
+  : dev
+    ? await createServer({
+        server: { host: "127.0.0.1", port: 0, hmr: false, watch: null },
+      })
+    : await hostStatic(fileURLToPath(new URL("../dist/", import.meta.url)), {
+        path: folder,
+      });
 let browser;
 
 const units = (rows) => rows.reduce((sum, row) => sum + row.quantity, 0);
@@ -53,8 +63,10 @@ const ownSecrets = [
 
 try {
   if (dev) await server.listen();
-  const port = dev ? server.httpServer.address().port : server.port;
-  const origin = `http://127.0.0.1:${port}`;
+  const port = dev ? server.httpServer.address().port : server?.port;
+  const origin = published
+    ? new URL(published).origin
+    : `http://127.0.0.1:${port}`;
   const site = origin + folder;
   const base = site.replace(/\/$/, "");
   for (const path of [
@@ -149,7 +161,7 @@ try {
   };
 
   console.log(
-    `Testing ${dev ? "development" : "production"} with Chromium ${browser.version()}`,
+    `Testing ${published ?? (dev ? "development" : "production")} with Chromium ${browser.version()}`,
   );
   const total = await answered(
     "How many units of Blue Ceramic Bowl sold last quarter?",
@@ -326,5 +338,5 @@ try {
   );
 } finally {
   await browser?.close();
-  await server.close();
+  await server?.close();
 }

@@ -1,6 +1,7 @@
 // Opens the association's site in a fresh Edge profile and has it ask the shop's
 // agent across two origins. The hosted model is a scripted stand-in, so this
 // proves the wiring and the limits, not how well a live model behaves.
+// Pass --shop=<address> to call a published shop.
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { build } from "vite";
@@ -79,8 +80,12 @@ const asStream = (delta, model) =>
     .map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`)
     .join("") + "data: [DONE]\n\n";
 
-if (!process.argv.includes("--no-build")) await build({ logLevel: "warn" });
-const sites = await serveSites();
+const publishedShop = process.argv
+  .find((option) => option.startsWith("--shop="))
+  ?.slice("--shop=".length);
+if (!publishedShop && !process.argv.includes("--no-build"))
+  await build({ logLevel: "warn" });
+const sites = await serveSites({ publishedShop });
 let browser;
 try {
   browser = await chromium.launch({
