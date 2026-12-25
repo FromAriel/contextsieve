@@ -45,7 +45,7 @@ The group-size rule limits direct exposure of one customer's purchases. It does 
 
 ## Reading a question
 
-- "How many", "units", "items sold" and "best-selling" mean `units`. "Revenue", "money", "earned", "made", "brought in" and dollar wording mean `revenue`.
+- "How many", "units", "items sold", "best-selling", "most popular" and "least popular" mean `units`. "Revenue", "money", "earned", "made", "brought in" and dollar wording mean `revenue`.
 - "Sales" alone, or "best", "worst", "top" with no measure, is ambiguous. Ask for the metric.
 - A missing period is ambiguous. Ask for it. "Ever", "overall" and "all time" mean `all_time`.
 - A ranking that does not say what to rank needs a grouping question.

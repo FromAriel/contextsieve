@@ -103,6 +103,8 @@ export const metricWording = {
         "sells the? worst",
         "most sold",
         "least sold",
+        "most popular",
+        "least popular",
         "most items",
         "fewest items",
         "least items",
