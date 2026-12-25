@@ -1,5 +1,10 @@
 import { button, el } from "./dom";
-import { hostedKeyPrefix, modelDownload, modelName } from "./shop";
+import {
+  hostedKeyPrefix,
+  modelDownload,
+  modelName,
+  readHostedKey,
+} from "./shop";
 
 /**
  * How questions are read. The hosted key lives only in this closure: it is never
@@ -131,9 +136,9 @@ export function createSettings(onChange: (message: string) => void) {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (busy || localOnly) return;
-    const key = input.value.trim();
-    if (!key.startsWith(hostedKeyPrefix)) {
-      showProblem(`Enter an Otari key. It begins with ${hostedKeyPrefix}`);
+    const key = readHostedKey(input.value);
+    if (!key) {
+      showProblem(`Paste a whole Otari key. It begins with ${hostedKeyPrefix}`);
       input.focus();
       return;
     }

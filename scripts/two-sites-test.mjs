@@ -201,8 +201,18 @@ try {
 
   console.log("With the scripted model:");
   await page.locator(".model summary").click();
-  await page.locator('[data-agent-check="key"]').fill(standInKey);
-  await page.locator('[data-agent-check="key-save"]').click();
+  const keyBox = page.locator('[data-agent-check="key"]');
+  const saveKey = page.locator('[data-agent-check="key-save"]');
+  await keyBox.fill("export OTARI_API_KEY='otk_test••••in'");
+  await saveKey.click();
+  assert.match(
+    await page.locator("#key-problem").innerText(),
+    /whole Otari key/,
+  );
+  // Otari's Copy button gives a whole command, with the key inside.
+  await keyBox.fill(`export OTARI_API_KEY='${standInKey}' curl https://x`);
+  await saveKey.click();
+  assert.match(await page.locator("#key-state").innerText(), /key is in use/);
   assert((await ask(best, "Ask once")).includes(topCategoryText));
   await shot("assistant");
   const offered = modelRequests.map(({ body }) =>
